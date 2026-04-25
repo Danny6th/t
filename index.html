@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Para Nicol — Dos cartas especiales</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Dancing+Script:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ... el mismo CSS que antes ... */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        :root {
+            --oro: #c5a059;
+            --oro-claro: #e6c27a;
+            --rosa-p: #ff4d6d;
+            --negro: #1a1a1a;
+            --gris-oscuro: #2c2c2c;
+            --cristal: rgba(255, 255, 255, 0.12);
+            --cristal-fuerte: rgba(255, 255, 255, 0.2);
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #0d0d0d;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background-color 0.8s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            overflow-x: hidden;
+        }
+
+        .floating-element {
+            position: fixed;
+            bottom: -20px;
+            pointer-events: none;
+            z-index: 5;
+            font-size: 0;
+            will-change: transform;
+            animation: floatUp linear forwards;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0.3); opacity: 0.8; }
+            80% { opacity: 0.5; }
+            100% { transform: translateY(-120vh) scale(1.1); opacity: 0; }
+        }
+
+        #inicio {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at 30% 20%, #1e1e1e, #000000);
+            z-index: 1000;
+            transition: opacity 1.2s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .tarjeta-3d {
+            position: relative;
+            width: 420px;
+            max-width: 90vw;
+            background: var(--cristal);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--cristal-fuerte);
+            border-radius: 28px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 3rem 2rem;
+            transform-style: preserve-3d;
+            box-shadow: 0 40px 70px rgba(0, 0, 0, 0.6);
+            transition: transform 0.15s ease-out;
+            will-change: transform;
+        }
+
+        .tarjeta-3d::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 28px;
+            background: linear-gradient(125deg, rgba(255, 255, 255, 0.2) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .capa-texto { transform: translateZ(50px); }
+        .saludo-3d { text-transform: uppercase; letter-spacing: 6px; font-size: 0.7rem; color: var(--oro); margin-bottom: 1rem; }
+        .titulo-3d { font-family: 'Playfair Display', serif; font-size: 3.6rem; color: white; margin-bottom: 2rem; text-shadow: 0 4px 20px rgba(0,0,0,0.4); }
+        .btn-lujo { padding: 14px 36px; background: transparent; color: white; border: 1px solid var(--oro); letter-spacing: 3px; font-size: 0.85rem; cursor: pointer; transition: 0.4s; border-radius: 40px; }
+        .btn-lujo:hover { background: var(--oro); color: var(--negro); box-shadow: 0 0 22px rgba(197,160,89,0.5); }
+
+        #contenedor-sobre {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 500;
+            background: radial-gradient(circle at center, #1a1a1a, #030303);
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            animation: fadeIn 0.6s ease;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+
+        .sobre-wrapper { perspective: 1000px; cursor: pointer; transition: transform 0.3s; }
+        .sobre-wrapper:hover { transform: scale(1.02); }
+        .sobre-anim { position: relative; width: 320px; height: 210px; background: #2c241a; border-radius: 6px 6px 18px 18px; box-shadow: 0 20px 35px rgba(0,0,0,0.5); border-bottom: 2px solid var(--oro); }
+        .cuerpo-sobre { position: absolute; bottom: 0; width: 100%; height: 100%; background: linear-gradient(145deg, #3a3026, #1f1b15); border-radius: 0 0 18px 18px; z-index: 1; }
+        .flap { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #dbbc87; clip-path: polygon(0% 0%, 100% 0%, 50% 48%); z-index: 3; transform-origin: top; transition: transform 0.7s cubic-bezier(0.2, 0.9, 0.4, 1.2); cursor: pointer; }
+        .sobre-anim::after { content: "💌"; position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); font-size: 34px; opacity: 0.8; z-index: 2; pointer-events: none; }
+        .texto-sobre { margin-top: 32px; color: var(--oro-claro); background: rgba(0,0,0,0.5); padding: 8px 22px; border-radius: 60px; backdrop-filter: blur(6px); }
+
+        .carta-final {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.92);
+            width: 90%;
+            max-width: 1100px;
+            background: white;
+            display: none;
+            grid-template-columns: 1fr 1.2fr;
+            border-radius: 32px;
+            box-shadow: 0 35px 70px rgba(0, 0, 0, 0.5), 0 0 0 8px rgba(197, 160, 89, 0.2);
+            opacity: 0;
+            z-index: 2000;
+            transition: all 0.6s cubic-bezier(0.2, 0.9, 0.4, 1.2);
+            overflow: hidden;
+        }
+        .carta-final.abierta {
+            display: grid;
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .foto-panel { position: relative; background: #f1e6e0; display: flex; align-items: center; justify-content: center; padding: 1.5rem; }
+        .foto-panel img { width: 100%; height: auto; max-height: 480px; object-fit: cover; border-radius: 20px; box-shadow: 0 6px 18px rgba(0,0,0,0.2); }
+        .texto-panel { padding: 2.8rem 2.5rem; background: #fffbfb; position: relative; }
+        .texto-panel::before { content: ''; position: absolute; inset: 30px; border: 1px solid #f0d9de; pointer-events: none; border-radius: 20px; }
+        .querida { font-family: 'Playfair Display', serif; font-size: 2.3rem; font-weight: 600; color: #2c2c2c; margin-bottom: 12px; }
+        .divisor { width: 70px; height: 2px; background: var(--oro); margin-bottom: 28px; }
+        .mensaje { font-size: 1rem; line-height: 1.75; color: #2d2d2d; margin-bottom: 20px; white-space: pre-wrap; }
+        .firma { font-family: 'Dancing Script', cursive; font-size: 2rem; color: var(--rosa-p); margin-top: 20px; text-align: right; }
+
+        .botones-navegacion {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        .btn-nav {
+            background: transparent;
+            border: 1px solid var(--oro);
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.3s;
+            color: #2c2c2c;
+        }
+        .btn-nav:hover {
+            background: var(--oro);
+            color: white;
+            border-color: var(--oro);
+        }
+
+        .cerrar-carta {
+            position: absolute;
+            top: 20px;
+            right: 24px;
+            background: #ff4d6d;
+            color: white;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            cursor: pointer;
+            z-index: 25;
+            border: none;
+            transition: 0.2s;
+        }
+        .cerrar-carta:hover { background: #a4133c; transform: scale(1.07); }
+
+        @media (max-width: 750px) {
+            .carta-final { grid-template-columns: 1fr; max-height: 85vh; overflow-y: auto; }
+            .texto-panel { padding: 2rem 1.5rem; }
+            .foto-panel img { max-height: 260px; }
+            .querida { font-size: 1.8rem; }
+            .sobre-anim { width: 270px; height: 180px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Audio con autoplay silenciado para que empiece "desde el inicio" -->
+    <audio id="musicaFondo" loop autoplay muted>
+        <source src="musica.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Pantalla Inicio -->
+    <div id="inicio">
+        <div class="tarjeta-3d" id="tarjeta3d">
+            <div class="capa-texto">
+                <p class="saludo-3d">✦ INVITACIÓN PRIVADA ✦</p>
+                <h1 class="titulo-3d">Nicol</h1>
+                <button class="btn-lujo" id="btnDescubrir">DESCUBRIR</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sobre -->
+    <div id="contenedor-sobre">
+        <div class="sobre-wrapper" id="sobreWrapper">
+            <div class="sobre-anim">
+                <div class="cuerpo-sobre"></div>
+                <div class="flap" id="solapaSobre"></div>
+            </div>
+        </div>
+        <div class="texto-sobre">✧ Toca el sobre para abrirlo ✧</div>
+    </div>
+
+    <!-- CARTA PÁGINA 1 -->
+    <div id="carta-final-1" class="carta-final">
+        <button class="cerrar-carta" data-cerrar="1" aria-label="Cerrar">✕</button>
+        <div class="foto-panel">
+            <img src="ELLA.jpg" alt="Foto Nicol" id="fotoNicol1">
+        </div>
+        <div class="texto-panel">
+            <h2 class="querida">Querida Nicol,</h2>
+            <div class="divisor"></div>
+            <div class="mensaje" id="textoAnimado1"></div>
+            <div class="firma">Con amor, para ti. 💫</div>
+            <div class="botones-navegacion">
+                <button class="btn-nav" id="btnSiguiente1">Siguiente ➡</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CARTA PÁGINA 2 -->
+    <div id="carta-final-2" class="carta-final">
+        <button class="cerrar-carta" data-cerrar="2" aria-label="Cerrar">✕</button>
+        <div class="foto-panel">
+            <img src="GATO.jpg" alt="Otro momento especial" id="fotoNicol2">
+        </div>
+        <div class="texto-panel">
+            <h2 class="querida">Lo siento,</h2>
+            <div class="divisor"></div>
+            <div class="mensaje" id="textoAnimado2"></div>
+            <div class="firma">No te quiero perder. ✨</div>
+            <div class="botones-navegacion">
+                <button class="btn-nav" id="btnAtras2">⬅ Atrás</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // Elementos DOM
+            const inicioDiv = document.getElementById('inicio');
+            const contenedorSobre = document.getElementById('contenedor-sobre');
+            const tarjeta3d = document.getElementById('tarjeta3d');
+            const btnDescubrir = document.getElementById('btnDescubrir');
+            const sobreWrapper = document.getElementById('sobreWrapper');
+            const solapa = document.getElementById('solapaSobre');
+            const audio = document.getElementById('musicaFondo');
+
+            // Cartas
+            const carta1 = document.getElementById('carta-final-1');
+            const carta2 = document.getElementById('carta-final-2');
+            const texto1 = document.getElementById('textoAnimado1');
+            const texto2 = document.getElementById('textoAnimado2');
+
+            // Mensajes
+            const mensaje1 = "Nicol, este pequeño universo fue diseñado pensando en la luz que llevas contigo. Cada palabra, cada detalle, pretende reflejar cuánto valoro tu presencia. Gracias por ser fuente de inspiración y bondad. Espero que esta experiencia te robe una sonrisa, porque te la mereces. 💖✨";
+            const mensaje2 = `Sé que no es el mejor momento para decirte esto, pero necesitaba sacar valor para contarte lo que siento, siento que estás angustiada y desanimada, y de verdad lo entiendo y te comprendo muchísimo, me duele que estemos pasando por este mal rato por lo del viaje, entre malentendidos y cosas que no salieron bien no pudimos vernos, y no dejo de pensar en ti y en cómo te sentiste en ese momento, eso me tiene marcado.
+Soy de los que dan la cara y admiten sus errores, sé que fue mi culpa por no explicarme bien con los días y la compra de los boletos, lo reconozco y te prometo que voy a hacer todo lo que esté en mis manos para que no se vuelva a repetir, lo que menos quiero es que te lleves una mala imagen de mí.
+Hablando con el corazón me has llegado muy profundo, me encanta cómo eres y cómo te expresas y ese cariño que transmites, eres alguien única y auténtica, me duele que justo ahora que estaba tan emocionado por conocerte pasaran estas cosas, no sé si es una señal o si simplemente no era el día, pero si el destino no quería que nos encontráramos voy a luchar contra él para que ese día llegue pronto.
+Voy a viajar para verte y nada me va a detener, porque vi en ti algo muy especial y esa paz que me transmites no la quiero perder,
+lo siento.`;
+
+            // Control de estado
+            let cartaAbierta = false;
+            let intervaloElementos = null;
+            let animacionEscritura1 = null;
+            let animacionEscritura2 = null;
+            let tiltActive = true;
+            let currentCarta = 1;
+
+            // Al cargar la página, intentamos quitar el mute al primer clic en cualquier lugar
+            function activarSonido() {
+                if (audio && audio.muted) {
+                    audio.muted = false;
+                    audio.volume = 0.6;
+                    audio.play().catch(e => console.log("Audio no pudo iniciar", e));
+                }
+                // Eliminamos el listener después de la primera interacción
+                document.removeEventListener('click', activarSonido);
+                btnDescubrir.removeEventListener('click', activarSonido);
+            }
+
+            // Escuchamos el primer clic en el botón o en toda la página para desmutear
+            document.addEventListener('click', activarSonido);
+            btnDescubrir.addEventListener('click', activarSonido);
+
+            // Elementos flotantes
+            function iniciarElementosFlotantes() {
+                if (intervaloElementos) return;
+                intervaloElementos = setInterval(() => {
+                    const el = document.createElement('div');
+                    el.classList.add('floating-element');
+                    const tipos = ['❤️', '💖', '✨', '🌸', '💫', '🌟'];
+                    const icono = tipos[Math.floor(Math.random() * tipos.length)];
+                    el.innerHTML = icono;
+                    el.style.fontSize = (Math.random() * 26 + 14) + 'px';
+                    el.style.left = Math.random() * 100 + 'vw';
+                    el.style.animationDuration = 4 + Math.random() * 4 + 's';
+                    document.body.appendChild(el);
+                    el.addEventListener('animationend', () => el.remove());
+                }, 380);
+            }
+            function detenerElementosFlotantes() {
+                if (intervaloElementos) { clearInterval(intervaloElementos); intervaloElementos = null; }
+                document.querySelectorAll('.floating-element').forEach(e => e.remove());
+            }
+
+            // Tilt 3D
+            function activarTilt() {
+                if (!tiltActive) return;
+                const handleMove = (e) => {
+                    if (!tiltActive || !tarjeta3d || inicioDiv.style.display === 'none') return;
+                    const rect = tarjeta3d.getBoundingClientRect();
+                    const deltaX = (e.clientX - (rect.left + rect.width/2)) / 25;
+                    const deltaY = (e.clientY - (rect.top + rect.height/2)) / 25;
+                    tarjeta3d.style.transform = `rotateY(${deltaX}deg) rotateX(${-deltaY}deg)`;
+                };
+                document.addEventListener('mousemove', handleMove);
+                window._tiltHandler = handleMove;
+            }
+            function desactivarTilt() {
+                tiltActive = false;
+                if (window._tiltHandler) document.removeEventListener('mousemove', window._tiltHandler);
+                if (tarjeta3d) tarjeta3d.style.transform = '';
+            }
+
+            // Escritura animada
+            function escribirMensaje(elemento, mensaje, animacionVar) {
+                if (animacionVar) clearInterval(animacionVar);
+                elemento.innerHTML = '';
+                let idx = 0;
+                const timer = setInterval(() => {
+                    if (idx < mensaje.length) {
+                        elemento.innerHTML += mensaje.charAt(idx);
+                        idx++;
+                    } else {
+                        clearInterval(timer);
+                        const cursor = document.createElement('span');
+                        cursor.textContent = ' ✦';
+                        cursor.style.animation = 'blink 1s infinite';
+                        elemento.appendChild(cursor);
+                        if (!document.querySelector('#blinkKeyframes')) {
+                            const style = document.createElement('style');
+                            style.id = 'blinkKeyframes';
+                            style.textContent = '@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }';
+                            document.head.appendChild(style);
+                        }
+                    }
+                }, 35);
+                return timer;
+            }
+
+            function mostrarCarta(numero) {
+                if (numero === 1) {
+                    carta1.classList.add('abierta');
+                    carta2.classList.remove('abierta');
+                    currentCarta = 1;
+                } else {
+                    carta2.classList.add('abierta');
+                    carta1.classList.remove('abierta');
+                    currentCarta = 2;
+                }
+            }
+
+            function abrirSobre() {
+                if (cartaAbierta) return;
+                cartaAbierta = true;
+                if (solapa) solapa.style.transform = 'rotateX(180deg)';
+                setTimeout(() => {
+                    contenedorSobre.style.transition = 'opacity 0.5s';
+                    contenedorSobre.style.opacity = '0';
+                    setTimeout(() => {
+                        contenedorSobre.style.display = 'none';
+                        document.body.style.backgroundColor = '#fcf4f7';
+                        mostrarCarta(1);
+                        if (animacionEscritura1) clearInterval(animacionEscritura1);
+                        animacionEscritura1 = escribirMensaje(texto1, mensaje1, animacionEscritura1);
+                    }, 450);
+                }, 650);
+            }
+
+            function irAlSobre() {
+                desactivarTilt();
+                iniciarElementosFlotantes();
+                inicioDiv.style.opacity = '0';
+                setTimeout(() => {
+                    inicioDiv.style.display = 'none';
+                    contenedorSobre.style.display = 'flex';
+                }, 900);
+            }
+
+            function cerrarCartasYReiniciar() {
+                if (animacionEscritura1) clearInterval(animacionEscritura1);
+                if (animacionEscritura2) clearInterval(animacionEscritura2);
+                detenerElementosFlotantes();
+                carta1.classList.remove('abierta');
+                carta2.classList.remove('abierta');
+                contenedorSobre.style.opacity = '1';
+                contenedorSobre.style.display = 'none';
+                inicioDiv.style.display = 'flex';
+                inicioDiv.style.opacity = '1';
+                document.body.style.backgroundColor = '#0d0d0d';
+                cartaAbierta = false;
+                texto1.innerHTML = '';
+                texto2.innerHTML = '';
+                if (solapa) solapa.style.transform = 'rotateX(0deg)';
+                tiltActive = true;
+                activarTilt();
+                currentCarta = 1;
+            }
+
+            function siguienteCarta() {
+                if (currentCarta === 1) {
+                    if (animacionEscritura1) clearInterval(animacionEscritura1);
+                    mostrarCarta(2);
+                    if (animacionEscritura2) clearInterval(animacionEscritura2);
+                    animacionEscritura2 = escribirMensaje(texto2, mensaje2, animacionEscritura2);
+                }
+            }
+
+            function anteriorCarta() {
+                if (currentCarta === 2) {
+                    if (animacionEscritura2) clearInterval(animacionEscritura2);
+                    mostrarCarta(1);
+                    if (animacionEscritura1) clearInterval(animacionEscritura1);
+                    animacionEscritura1 = escribirMensaje(texto1, mensaje1, animacionEscritura1);
+                }
+            }
+
+            // Imágenes fallback
+            const img1 = document.getElementById('fotoNicol1');
+            const img2 = document.getElementById('fotoNicol2');
+            if (img1) img1.onerror = () => img1.src = "https://placehold.co/700x500/f8e1e7/ff6b8b?text=Nicol+💖";
+            if (img2) img2.onerror = () => img2.src = "https://placehold.co/700x500/f0e2d0/c5a059?text=✨+Momento+especial";
+
+            // Eventos
+            btnDescubrir.addEventListener('click', irAlSobre);
+            sobreWrapper.addEventListener('click', (e) => { if (!cartaAbierta && contenedorSobre.style.display === 'flex') abrirSobre(); });
+            document.getElementById('btnSiguiente1')?.addEventListener('click', siguienteCarta);
+            document.getElementById('btnAtras2')?.addEventListener('click', anteriorCarta);
+            document.querySelectorAll('.cerrar-carta').forEach(btn => {
+                btn.addEventListener('click', cerrarCartasYReiniciar);
+            });
+
+            activarTilt();
+            window.addEventListener('beforeunload', () => {
+                if (intervaloElementos) clearInterval(intervaloElementos);
+                if (animacionEscritura1) clearInterval(animacionEscritura1);
+                if (animacionEscritura2) clearInterval(animacionEscritura2);
+            });
+        })();
+    </script>
+</body>
+</html>
